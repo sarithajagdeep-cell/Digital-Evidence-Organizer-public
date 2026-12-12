@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload Evidence</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📁 Upload Digital Evidence</h1>
+
+    <p>Upload and categorize your digital forensic evidence.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="alert">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <label>Select Evidence File</label>
+
+        <input
+            type="file"
+            name="file"
+            required
+        >
+
+        <<p class="small-text">
+    📂 Evidence category will be detected automatically.
+</p>
+            {% for category in categories %}
+                <option value="{{ category }}">
+                    {{ category }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+        <label>Evidence Description</label>
+
+        <textarea
+            name="description"
+            placeholder="Enter evidence details..."
+            rows="4"
+        ></textarea>
+
+        <button type="submit">
+            Upload Evidence
+        </button>
+
+    </form>
+
+    <br>
+
+    <a href="{{ url_for('index') }}">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

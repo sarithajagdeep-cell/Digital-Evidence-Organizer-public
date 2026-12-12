@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Evidence Dashboard</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🔐 Digital Evidence Organizer</h1>
+
+    <h2>Welcome, {{ session.username }}!</h2>
+
+    <p>Digital Forensic Evidence Dashboard</p>
+
+    <div class="dashboard-card">
+        <h3>Total Evidence</h3>
+        <h1>{{ total }}</h1>
+    </div>
+
+    <br>
+
+    <a href="{{ url_for('upload') }}">
+        <button>+ Upload New Evidence</button>
+    </a>
+
+    <a href="{{ url_for('logout') }}">
+        <button>Logout</button>
+    </a>
+
+    <h2>📂 Uploaded Evidence</h2>
+
+    <div style="overflow-x:auto;">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Evidence ID</th>
+                    <th>Filename</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>File Size</th>
+                    <th>SHA-256 Hash</th>
+                    <th>Upload Date</th>
+                    <th>Uploaded By</th>
+                    <th>Download</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in evidence %}
+
+                <tr>
+
+                    <td>{{ item.evidence_id }}</td>
+
+                    <td>{{ item.filename }}</td>
+
+                    <td>
+                        <span class="category-badge">
+                            {{ item.category or 'Other' }}
+                        </span>
+                    </td>
+
+                    <td>{{ item.description }}</td>
+
+                    <td>
+                        {{ "%.2f"|format(item.file_size / 1024) }} KB
+                    </td>
+
+                    <td style="word-break:break-all;">
+                        {{ item.file_hash }}
+                    </td>
+
+                    <td>{{ item.upload_date }}</td>
+
+                    <td>{{ item.uploaded_by }}</td>
+
+                    <td>
+                        <a href="{{ url_for('download', evidence_id=item.id) }}">
+                            Download
+                        </a>
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="9">
+                        No evidence uploaded yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <h2>🕒 Recent Activity</h2>
+
+    {% for log in logs %}
+
+        <p>
+            {{ log.username }} -
+            {{ log.action }} -
+            {{ log.event_time }}
+        </p>
+
+    {% else %}
+
+        <p>No recent activity.</p>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>
