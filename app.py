@@ -104,25 +104,6 @@ def init_db():
             ADD COLUMN category TEXT DEFAULT 'Other'
         """)
 
-    # Create Jagdeep account if it does not exist
-    user = conn.execute(
-        "SELECT id FROM users WHERE username = ?",
-        ("jagdeep",)
-    ).fetchone()
-
-    if user is None:
-
-        conn.execute("""
-            INSERT INTO users (username, password)
-            VALUES (?, ?)
-        """, (
-            "jagdeep",
-            generate_password_hash("jagdeep777")
-        ))
-
-    conn.commit()
-    conn.close()
-
 
 # =====================================
 # SHA-256 HASH GENERATION
@@ -229,6 +210,53 @@ def login():
         flash("Invalid username or password!")
 
     return render_template("login.html")
+
+# =====================================
+# USER REGISTRATION
+# =====================================
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+
+    if "username" in session:
+        return redirect(url_for("index"))
+
+    if request.method == "POST":
+
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        if not username or not password:
+            flash("Please enter username and password!")
+            return render_template("register.html")
+
+        if len(password) < 8:
+            flash("Password must contain at least 8 characters!")
+            return render_template("register.html")
+
+        conn = get_db()
+
+        try:
+            conn.execute("""
+                INSERT INTO users (username, password)
+                VALUES (?, ?)
+            """, (
+                username,
+                generate_password_hash(password)
+            ))
+
+            conn.commit()
+            flash("Account created successfully! Please login.")
+            return redirect(url_for("login"))
+
+        except sqlite3.IntegrityError:
+            flash("Username already exists! Choose another.")
+
+        finally:
+            conn.close()
+
+    return render_template("register.html")
+
 
 
 # =====================================
@@ -403,9 +431,9 @@ def download(evidence_id):
     conn = get_db()
 
     record = conn.execute("""
-        SELECT * FROM evidence
-        WHERE id = ?
-    """, (evidence_id,)).fetchone()
+    SELECT * FROM evidence
+    WHERE id = ? AND uploaded_by = ?
+""", (evidence_id, session["username"])).fetchone()
 
     conn.close()
 
@@ -466,11 +494,6 @@ def file_too_large(error):
     flash("File is too large. Maximum size is 50 MB.")
 
     return redirect(url_for("upload"))
-
-
-# =====================================
-# RUN APPLICATION
-# =====================================
 
 
 # =====================================
